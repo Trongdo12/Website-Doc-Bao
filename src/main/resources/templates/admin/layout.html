@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(title, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <th:block th:replace="${title}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+    <div class="admin-layout">
+        <header class="admin-header">
+            <div class="container">
+                <div class="admin-nav">
+                    <h1><a th:href="@{/admin}">NewsPortal Admin</a></h1>
+                    <div class="admin-user">
+                        <span sec:authentication="name"></span>
+                        <a th:href="@{/}">Xem trang chủ</a>
+                        <form th:action="@{/logout}" method="post" style="display: inline;">
+                            <button type="submit">Đăng xuất</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="admin-container">
+            <aside class="admin-sidebar">
+                <nav class="admin-menu">
+                    <ul>
+                        <li><a th:href="@{/admin/articles}" th:class="${currentSection == 'articles' ? 'active' : ''}">Quản lý bài viết</a></li>
+                        <li><a th:href="@{/admin/categories}" th:class="${currentSection == 'categories' ? 'active' : ''}">Quản lý danh mục</a></li>
+                        <li><a th:href="@{/admin/users}" th:class="${currentSection == 'users' ? 'active' : ''}">Quản lý người dùng</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <main class="admin-content">
+                <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+                <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+                <div th:replace="${content}"></div>
+            </main>
+        </div>
+    </div>
+
+    <script th:src="@{/js/main.js}"></script>
+    <script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

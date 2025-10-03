@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title>Quản lý bài viết - Admin - NewsPortal</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="page-header">
+            <h1 th:text="${pageTitle != null ? pageTitle : 'Quản lý bài viết'}">Quản lý bài viết</h1>
+            <div class="header-actions">
+                <a th:href="@{/admin/articles}" class="btn btn-outline" th:if="${pageTitle != null}">Tất cả bài viết</a>
+                <a th:href="@{/admin/articles/pending}" class="btn btn-outline" th:if="${pageTitle == null}">Chờ phê duyệt</a>
+                <a th:href="@{/admin/articles/new}" class="btn btn-primary">Thêm bài viết mới</a>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tiêu đề</th>
+                        <th>Danh mục</th>
+                        <th>Tác giả</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="article : ${articles.content}" th:if="${articles != null && !articles.empty}">
+                        <td th:text="${article.id}"></td>
+                        <td>
+                            <a th:href="@{/article/{slug}(slug=${article.slug})}" th:text="${article.title}" target="_blank"></a>
+                        </td>
+                        <td th:text="${article.category != null ? article.category.name : 'N/A'}"></td>
+                        <td th:text="${article.author != null ? article.author.name : 'N/A'}"></td>
+                        <td>
+                            <span th:if="${article.isPublished}" class="status published">Đã xuất bản</span>
+                            <span th:unless="${article.isPublished}" class="status draft">Bản nháp</span>
+                        </td>
+                        <td th:text="${article.createdAt != null ? #temporals.format(article.createdAt, 'dd/MM/yyyy HH:mm') : 'N/A'}"></td>
+                        <td class="actions">
+                            <a th:href="@{/admin/articles/{id}/edit(id=${article.id})}" class="btn btn-sm btn-outline">Sửa</a>
+
+                            <!-- Quick approval toggle for user articles -->
+                            <form th:if="${article.author.role.name() == 'USER'}" th:action="@{/admin/articles/{id}/toggle-publish(id=${article.id})}" method="post" style="display: inline;">
+                                <button type="submit" th:class="${article.isPublished ? 'btn btn-sm btn-warning' : 'btn btn-sm btn-success'}"
+                                        th:title="${article.isPublished ? 'Hủy xuất bản' : 'Phê duyệt và xuất bản'}">
+                                    <span th:if="${article.isPublished}">📝</span>
+                                    <span th:unless="${article.isPublished}">✅</span>
+                                </button>
+                            </form>
+
+                            <form th:action="@{/admin/articles/{id}/delete(id=${article.id})}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bạn có chắc chắn muốn xóa bài viết này?')">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination" th:if="${articles != null && totalPages != null && totalPages > 1}">
+            <a th:href="@{/admin/articles?page={page}(page=${currentPage - 1})}"
+               th:if="${currentPage != null && currentPage > 0}"
+               class="btn btn-outline">Trước</a>
+
+            <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:if="${totalPages != null}">
+                <a th:href="@{/admin/articles?page={page}(page=${i})}"
+                   th:text="${i + 1}"
+                   th:class="${i == currentPage ? 'btn btn-primary' : 'btn btn-outline'}"></a>
+            </span>
+
+            <a th:href="@{/admin/articles?page={page}(page=${currentPage + 1})}"
+               th:if="${currentPage != null && totalPages != null && currentPage < totalPages - 1}"
+               class="btn btn-outline">Sau</a>
+        </div>
+
+        <div th:if="${articles == null || articles.empty}" class="no-content">
+            <p>Chưa có bài viết nào.</p>
+        </div>
+
+        <style>
+            .page-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: var(--space-2xl);
+            }
+
+            .header-actions {
+                display: flex;
+                gap: var(--space-md);
+                align-items: center;
+            }
+
+            @media (max-width: 768px) {
+                .page-header {
+                    flex-direction: column;
+                    gap: var(--space-lg);
+                    align-items: flex-start;
+                }
+
+                .header-actions {
+                    flex-wrap: wrap;
+                    width: 100%;
+                }
+            }
+        </style>
+    </div>
+</body>
+</html>

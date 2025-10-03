@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{user/layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title>Bài viết của tôi - Khu vực người dùng - NewsPortal</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="page-header">
+            <h1>📝 Bài viết của tôi</h1>
+            <a th:href="@{/user/articles/new}" class="btn btn-primary">✍️ Viết bài mới</a>
+        </div>
+
+        <div class="table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Tiêu đề</th>
+                        <th>Danh mục</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th>Ngày cập nhật</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="article : ${articles.content}" th:if="${articles != null && !articles.empty}">
+                        <td>
+                            <a th:href="@{/article/{slug}(slug=${article.slug})}"
+                               th:text="${article.title}"
+                               target="_blank"
+                               th:if="${article.isPublished}"></a>
+                            <span th:text="${article.title}" th:unless="${article.isPublished}"></span>
+                        </td>
+                        <td th:text="${article.category != null ? article.category.name : 'N/A'}"></td>
+                        <td>
+                            <span th:if="${article.isPublished}" class="status published">✅ Đã xuất bản</span>
+                            <span th:unless="${article.isPublished}" class="status draft">📝 Bản nháp</span>
+                        </td>
+                        <td th:text="${article.createdAt != null ? #temporals.format(article.createdAt, 'dd/MM/yyyy HH:mm') : 'N/A'}"></td>
+                        <td th:text="${article.updatedAt != null ? #temporals.format(article.updatedAt, 'dd/MM/yyyy HH:mm') : 'N/A'}"></td>
+                        <td class="actions">
+                            <a th:href="@{/user/articles/{id}/edit(id=${article.id})}" class="btn btn-sm btn-outline">✏️ Sửa</a>
+                            <form th:action="@{/user/articles/{id}/delete(id=${article.id})}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-danger">🗑️ Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination" th:if="${articles != null && totalPages != null && totalPages > 1}">
+            <a th:href="@{/user/articles?page={page}(page=${currentPage - 1})}"
+               th:if="${currentPage != null && currentPage > 0}"
+               class="btn btn-outline">⬅️ Trước</a>
+
+            <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:if="${totalPages != null}">
+                <a th:href="@{/user/articles?page={page}(page=${i})}"
+                   th:text="${i + 1}"
+                   th:class="${i == currentPage ? 'btn btn-primary' : 'btn btn-outline'}"></a>
+            </span>
+
+            <a th:href="@{/user/articles?page={page}(page=${currentPage + 1})}"
+               th:if="${currentPage != null && totalPages != null && currentPage < totalPages - 1}"
+               class="btn btn-outline">Sau ➡️</a>
+        </div>
+
+        <div th:if="${articles == null || articles.empty}" class="no-content">
+            <div class="empty-state">
+                <div class="empty-icon">📝</div>
+                <h3>Chưa có bài viết nào</h3>
+                <p>Hãy bắt đầu bằng cách viết bài viết đầu tiên của bạn!</p>
+                <a th:href="@{/user/articles/new}" class="btn btn-primary">✍️ Viết bài mới</a>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3>💡 Lưu ý:</h3>
+            <ul>
+                <li>📝 Bài viết của bạn sẽ ở trạng thái "Bản nháp" sau khi tạo</li>
+                <li>✅ Admin sẽ xem xét và xuất bản bài viết phù hợp</li>
+                <li>✏️ Bạn có thể chỉnh sửa và xóa bài viết của chính mình</li>
+                <li>🔗 Chỉ có thể xem bài viết đã được xuất bản</li>
+            </ul>
+        </div>
+
+        <style>
+            .empty-state {
+                text-align: center;
+                padding: var(--space-2xl);
+                background: rgba(255, 255, 255, 0.95);
+                border-radius: var(--radius-xl);
+                border: 2px dashed var(--gray-300);
+            }
+
+            .empty-icon {
+                font-size: 4rem;
+                margin-bottom: var(--space-lg);
+            }
+
+            .empty-state h3 {
+                color: var(--gray-700);
+                margin-bottom: var(--space-md);
+                font-size: 1.5rem;
+            }
+
+            .empty-state p {
+                color: var(--gray-600);
+                margin-bottom: var(--space-xl);
+            }
+
+            .info-box {
+                background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
+                border-radius: var(--radius-xl);
+                padding: var(--space-xl);
+                margin-top: var(--space-2xl);
+                border-left: 4px solid var(--primary);
+            }
+
+            .info-box h3 {
+                color: var(--primary);
+                margin-bottom: var(--space-md);
+                font-size: 1.1rem;
+            }
+
+            .info-box ul {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+            }
+
+            .info-box li {
+                color: var(--gray-700);
+                margin-bottom: var(--space-sm);
+                font-size: 0.95rem;
+            }
+        </style>
+    </div>
+</body>
+</html>

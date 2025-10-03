@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{user/layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title>Dashboard - Khu vực người dùng - NewsPortal</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="page-header">
+            <h1>👋 Chào mừng, <span th:text="${user.name}"></span>!</h1>
+            <p>Quản lý bài viết và thông tin cá nhân của bạn</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <div class="card-icon">📝</div>
+                <div class="card-content">
+                    <h3>Bài viết của tôi</h3>
+                    <p>Quản lý và tạo bài viết mới</p>
+                    <div class="card-stats">
+                        <span th:text="${recentArticles != null ? recentArticles.totalElements : 0}"></span> bài viết
+                    </div>
+                    <a th:href="@{/user/articles}" class="btn btn-primary">Xem tất cả</a>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-icon">➕</div>
+                <div class="card-content">
+                    <h3>Viết bài mới</h3>
+                    <p>Tạo bài viết mới và chia sẻ</p>
+                    <a th:href="@{/user/articles/new}" class="btn btn-primary">Tạo bài viết</a>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-icon">👤</div>
+                <div class="card-content">
+                    <h3>Thông tin cá nhân</h3>
+                    <p>Cập nhật thông tin và mật khẩu</p>
+                    <a th:href="@{/user/profile}" class="btn btn-primary">Xem hồ sơ</a>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-icon">🌐</div>
+                <div class="card-content">
+                    <h3>Xem trang web</h3>
+                    <p>Truy cập trang web công khai</p>
+                    <a th:href="@{/}" class="btn btn-outline" target="_blank">Mở trang chủ</a>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${recentArticles != null && !recentArticles.empty}" class="recent-articles">
+            <h2>📰 Bài viết gần đây</h2>
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Tiêu đề</th>
+                            <th>Danh mục</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày tạo</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="article : ${recentArticles.content}">
+                            <td>
+                                <a th:href="@{/article/{slug}(slug=${article.slug})}"
+                                   th:text="${article.title}"
+                                   target="_blank"
+                                   th:if="${article.isPublished}"></a>
+                                <span th:text="${article.title}" th:unless="${article.isPublished}"></span>
+                            </td>
+                            <td th:text="${article.category != null ? article.category.name : 'N/A'}"></td>
+                            <td>
+                                <span th:if="${article.isPublished}" class="status published">Đã xuất bản</span>
+                                <span th:unless="${article.isPublished}" class="status draft">Bản nháp</span>
+                            </td>
+                            <td th:text="${article.createdAt != null ? #temporals.format(article.createdAt, 'dd/MM/yyyy') : 'N/A'}"></td>
+                            <td class="actions">
+                                <a th:href="@{/user/articles/{id}/edit(id=${article.id})}" class="btn btn-sm btn-outline">Sửa</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <style>
+            .dashboard-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                gap: var(--space-xl);
+                margin-bottom: var(--space-2xl);
+            }
+
+            .dashboard-card {
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(20px);
+                border-radius: var(--radius-xl);
+                padding: var(--space-xl);
+                box-shadow: var(--shadow-lg);
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                transition: all var(--transition-normal);
+                text-align: center;
+            }
+
+            .dashboard-card:hover {
+                transform: translateY(-5px) scale(1.02);
+                box-shadow: var(--shadow-xl);
+            }
+
+            .card-icon {
+                font-size: 2.5rem;
+                margin-bottom: var(--space-md);
+                display: block;
+            }
+
+            .card-content h3 {
+                color: var(--gray-800);
+                margin-bottom: var(--space-sm);
+                font-size: 1.1rem;
+                font-weight: 600;
+            }
+
+            .card-content p {
+                color: var(--gray-600);
+                margin-bottom: var(--space-md);
+                font-size: 0.9rem;
+            }
+
+            .card-stats {
+                background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+                color: white;
+                padding: var(--space-sm) var(--space-md);
+                border-radius: var(--radius-lg);
+                margin-bottom: var(--space-md);
+                font-weight: 600;
+                font-size: 1.1rem;
+            }
+
+            .recent-articles {
+                margin-top: var(--space-2xl);
+            }
+
+            .recent-articles h2 {
+                color: var(--gray-800);
+                margin-bottom: var(--space-lg);
+                font-size: 1.5rem;
+                font-weight: 600;
+            }
+
+            @media (max-width: 768px) {
+                .dashboard-grid {
+                    grid-template-columns: 1fr;
+                    gap: var(--space-lg);
+                }
+
+                .dashboard-card {
+                    padding: var(--space-lg);
+                }
+            }
+        </style>
+    </div>
+</body>
+</html>

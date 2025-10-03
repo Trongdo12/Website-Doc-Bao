@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title th:text="(${article.id != null ? 'Sửa bài viết' : 'Thêm bài viết mới'}) + ' - Admin - NewsPortal'">Form bài viết - Admin - NewsPortal</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="page-header">
+            <h1 th:text="${article.id != null ? 'Sửa bài viết' : 'Thêm bài viết mới'}"></h1>
+            <a th:href="@{/admin/articles}" class="btn btn-outline">Quay lại danh sách</a>
+        </div>
+
+        <div class="admin-form-container">
+            <form th:action="${article.id != null ? '/admin/articles/' + article.id + '/update' : '/admin/articles'}"
+                  method="post" th:object="${article}" class="admin-form">
+
+                <div class="form-group">
+                    <label for="title">📝 Tiêu đề bài viết: *</label>
+                    <input type="text" id="title" th:field="*{title}" required placeholder="Nhập tiêu đề bài viết">
+                    <div th:if="${#fields.hasErrors('title')}" class="error" th:errors="*{title}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="slug">🔗 Slug (URL): *</label>
+                    <input type="text" id="slug" th:field="*{slug}" required placeholder="url-bai-viet">
+                    <small>Dùng dấu gạch ngang thay cho khoảng trắng. VD: bai-viet-moi</small>
+                    <div th:if="${#fields.hasErrors('slug')}" class="error" th:errors="*{slug}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">📂 Danh mục: *</label>
+                    <select id="category" th:field="*{category.id}" required>
+                        <option value="">-- Chọn danh mục --</option>
+                        <option th:each="category : ${categories}"
+                                th:value="${category.id}"
+                                th:text="${category.name}"
+                                th:selected="${article.category != null and article.category.id == category.id}"></option>
+                    </select>
+                    <div th:if="${#fields.hasErrors('category')}" class="error" th:errors="*{category}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="summary">📋 Tóm tắt:</label>
+                    <textarea id="summary" th:field="*{summary}" rows="3" placeholder="Viết tóm tắt ngắn gọn về bài viết"></textarea>
+                    <div th:if="${#fields.hasErrors('summary')}" class="error" th:errors="*{summary}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="content">📰 Nội dung: *</label>
+                    <textarea id="content" th:field="*{content}" rows="15" required placeholder="Viết nội dung chi tiết của bài viết..."></textarea>
+                    <small>Có thể sử dụng HTML cơ bản như &lt;p&gt;, &lt;strong&gt;, &lt;em&gt;, &lt;br&gt;</small>
+                    <div th:if="${#fields.hasErrors('content')}" class="error" th:errors="*{content}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="imageUrl">🖼️ URL hình ảnh:</label>
+                    <input type="url" id="imageUrl" th:field="*{imageUrl}" placeholder="https://example.com/image.jpg">
+                    <small>Đường dẫn đến hình ảnh đại diện cho bài viết</small>
+                    <div th:if="${#fields.hasErrors('imageUrl')}" class="error" th:errors="*{imageUrl}"></div>
+                </div>
+
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" th:field="*{isPublished}">
+                            <span class="checkmark"></span>
+                            ✅ Xuất bản ngay
+                        </label>
+                        <small>Tick để xuất bản bài viết ngay lập tức</small>
+                    </div>
+                </div>
+
+                <div th:if="${article.id != null}" class="article-info">
+                    <h3>📊 Thông tin bài viết</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <strong>👤 Tác giả:</strong>
+                            <span th:text="${article.author != null ? article.author.name : 'N/A'}"></span>
+                        </div>
+                        <div class="info-item">
+                            <strong>📅 Ngày tạo:</strong>
+                            <span th:text="${article.createdAt != null ? #temporals.format(article.createdAt, 'dd/MM/yyyy HH:mm') : 'N/A'}"></span>
+                        </div>
+                        <div class="info-item">
+                            <strong>🔄 Ngày cập nhật:</strong>
+                            <span th:text="${article.updatedAt != null ? #temporals.format(article.updatedAt, 'dd/MM/yyyy HH:mm') : 'N/A'}"></span>
+                        </div>
+                        <div class="info-item">
+                            <strong>📊 Trạng thái:</strong>
+                            <span th:if="${article.isPublished}" class="status published">✅ Đã xuất bản</span>
+                            <span th:unless="${article.isPublished}" class="status draft">📝 Bản nháp</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <span th:text="${article.id != null ? '💾 Cập nhật bài viết' : '📝 Tạo bài viết'}"></span>
+                    </button>
+                    <a th:href="@{/admin/articles}" class="btn btn-outline">❌ Hủy</a>
+
+                    <!-- Quick Actions for existing articles -->
+                    <div th:if="${article.id != null}" class="quick-actions">
+                        <form th:action="@{/admin/articles/{id}/toggle-publish(id=${article.id})}" method="post" style="display: inline;">
+                            <input type="hidden" name="returnTo" value="edit">
+                            <button type="submit" th:class="${article.isPublished ? 'btn btn-warning' : 'btn btn-success'}">
+                                <span th:text="${article.isPublished ? '📝 Chuyển thành nháp' : '✅ Xuất bản ngay'}"></span>
+                            </button>
+                        </form>
+
+                        <a th:href="@{/article/{slug}(slug=${article.slug})}"
+                           class="btn btn-outline"
+                           target="_blank"
+                           th:if="${article.isPublished}">
+                            👁️ Xem bài viết
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <style>
+            .admin-form-container {
+                max-width: 1000px;
+                margin: 0 auto;
+            }
+
+            .form-group {
+                margin-bottom: var(--space-xl);
+            }
+
+            .form-group label {
+                display: block;
+                font-weight: 600;
+                color: var(--gray-800);
+                margin-bottom: var(--space-sm);
+                font-size: 1rem;
+            }
+
+            .form-group input,
+            .form-group textarea,
+            .form-group select {
+                width: 100%;
+                padding: var(--space-md);
+                border: 2px solid var(--gray-200);
+                border-radius: var(--radius-lg);
+                font-size: 1rem;
+                transition: all var(--transition-normal);
+                background: rgba(255, 255, 255, 0.9);
+            }
+
+            .form-group input:focus,
+            .form-group textarea:focus,
+            .form-group select:focus {
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+                background: rgba(255, 255, 255, 1);
+            }
+
+            .form-group small {
+                display: block;
+                color: var(--gray-500);
+                font-size: 0.85rem;
+                margin-top: var(--space-xs);
+            }
+
+            .error {
+                color: var(--danger);
+                font-size: 0.85rem;
+                margin-top: var(--space-xs);
+                display: block;
+            }
+
+            .checkbox-group {
+                display: flex;
+                flex-direction: column;
+                gap: var(--space-xs);
+            }
+
+            .checkbox-label {
+                display: flex;
+                align-items: center;
+                gap: var(--space-sm);
+                font-weight: 500;
+                cursor: pointer;
+            }
+
+            .checkbox-label input[type="checkbox"] {
+                width: auto;
+                margin: 0;
+                transform: scale(1.2);
+            }
+
+            .article-info {
+                background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
+                border-radius: var(--radius-xl);
+                padding: var(--space-xl);
+                margin: var(--space-xl) 0;
+                border-left: 4px solid var(--primary);
+            }
+
+            .article-info h3 {
+                color: var(--primary);
+                margin-bottom: var(--space-lg);
+                font-size: 1.1rem;
+            }
+
+            .info-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: var(--space-md);
+            }
+
+            .info-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: var(--space-sm);
+                background: rgba(255, 255, 255, 0.7);
+                border-radius: var(--radius-md);
+            }
+
+            .info-item strong {
+                color: var(--gray-700);
+            }
+
+            .quick-actions {
+                display: flex;
+                gap: var(--space-md);
+                margin-top: var(--space-lg);
+                padding-top: var(--space-lg);
+                border-top: 2px solid var(--gray-200);
+            }
+
+            @media (max-width: 768px) {
+                .admin-form-container {
+                    max-width: 100%;
+                }
+
+                .info-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .quick-actions {
+                    flex-direction: column;
+                }
+            }
+        </style>
+    </div>
+</body>
+</html>

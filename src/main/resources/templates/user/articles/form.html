@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{user/layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title th:text="(${article.id != null ? 'Chỉnh sửa bài viết' : 'Viết bài mới'}) + ' - Khu vực người dùng - NewsPortal'">Form bài viết - NewsPortal</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="page-header">
+            <h1 th:text="${article.id != null ? '✏️ Chỉnh sửa bài viết' : '✍️ Viết bài mới'}"></h1>
+            <a th:href="@{/user/articles}" class="btn btn-outline">⬅️ Quay lại danh sách</a>
+        </div>
+
+        <form th:action="${article.id != null ? '/user/articles/' + article.id + '/update' : '/user/articles'}"
+              method="post" th:object="${article}" class="admin-form">
+
+            <div class="form-group">
+                <label for="title">📝 Tiêu đề bài viết: *</label>
+                <input type="text" id="title" th:field="*{title}" required placeholder="Nhập tiêu đề hấp dẫn cho bài viết">
+                <div th:if="${#fields.hasErrors('title')}" class="error" th:errors="*{title}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="slug">🔗 Slug (URL): *</label>
+                <input type="text" id="slug" th:field="*{slug}" required placeholder="url-bai-viet-cua-ban">
+                <small>Dùng dấu gạch ngang thay cho khoảng trắng. VD: bai-viet-moi-cua-toi</small>
+                <div th:if="${#fields.hasErrors('slug')}" class="error" th:errors="*{slug}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="category">📂 Danh mục: *</label>
+                <select id="category" th:field="*{category}" required>
+                    <option value="">-- Chọn danh mục --</option>
+                    <option th:each="category : ${categories}"
+                            th:value="${category.id}"
+                            th:text="${category.name}"></option>
+                </select>
+                <div th:if="${#fields.hasErrors('category')}" class="error" th:errors="*{category}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="summary">📋 Tóm tắt:</label>
+                <textarea id="summary" th:field="*{summary}" rows="3" placeholder="Viết tóm tắt ngắn gọn về nội dung bài viết (không bắt buộc)"></textarea>
+                <div th:if="${#fields.hasErrors('summary')}" class="error" th:errors="*{summary}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="content">📰 Nội dung bài viết: *</label>
+                <textarea id="content" th:field="*{content}" rows="15" required placeholder="Viết nội dung chi tiết của bài viết..."></textarea>
+                <small>Bạn có thể sử dụng HTML cơ bản như &lt;p&gt;, &lt;strong&gt;, &lt;em&gt;, &lt;br&gt;</small>
+                <div th:if="${#fields.hasErrors('content')}" class="error" th:errors="*{content}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="imageUrl">🖼️ URL hình ảnh:</label>
+                <input type="url" id="imageUrl" th:field="*{imageUrl}" placeholder="https://example.com/image.jpg">
+                <small>Đường dẫn đến hình ảnh đại diện cho bài viết (không bắt buộc)</small>
+                <div th:if="${#fields.hasErrors('imageUrl')}" class="error" th:errors="*{imageUrl}"></div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span th:text="${article.id != null ? '💾 Cập nhật bài viết' : '📝 Tạo bài viết'}"></span>
+                </button>
+                <a th:href="@{/user/articles}" class="btn btn-outline">❌ Hủy</a>
+            </div>
+        </form>
+
+        <div class="info-box">
+            <h3>💡 Hướng dẫn viết bài:</h3>
+            <ul>
+                <li>📝 <strong>Tiêu đề:</strong> Nên ngắn gọn, hấp dẫn và mô tả đúng nội dung</li>
+                <li>🔗 <strong>Slug:</strong> Tự động tạo từ tiêu đề, bạn có thể chỉnh sửa</li>
+                <li>📂 <strong>Danh mục:</strong> Chọn danh mục phù hợp với nội dung bài viết</li>
+                <li>📋 <strong>Tóm tắt:</strong> Viết 1-2 câu ngắn gọn về nội dung chính</li>
+                <li>📰 <strong>Nội dung:</strong> Viết chi tiết, dễ hiểu và có cấu trúc rõ ràng</li>
+                <li>🖼️ <strong>Hình ảnh:</strong> Sử dụng hình ảnh có bản quyền hoặc free</li>
+                <li>⏳ <strong>Trạng thái:</strong> Bài viết sẽ ở trạng thái "Bản nháp" để admin duyệt</li>
+            </ul>
+        </div>
+
+        <style>
+            .form-group {
+                margin-bottom: var(--space-xl);
+            }
+
+            .form-group label {
+                display: block;
+                font-weight: 600;
+                color: var(--gray-800);
+                margin-bottom: var(--space-sm);
+                font-size: 1rem;
+            }
+
+            .form-group input,
+            .form-group textarea,
+            .form-group select {
+                width: 100%;
+                padding: var(--space-md);
+                border: 2px solid var(--gray-200);
+                border-radius: var(--radius-lg);
+                font-size: 1rem;
+                transition: all var(--transition-normal);
+                background: rgba(255, 255, 255, 0.9);
+            }
+
+            .form-group input:focus,
+            .form-group textarea:focus,
+            .form-group select:focus {
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+                background: rgba(255, 255, 255, 1);
+            }
+
+            .form-group small {
+                display: block;
+                color: var(--gray-500);
+                font-size: 0.85rem;
+                margin-top: var(--space-xs);
+            }
+
+            .error {
+                color: var(--danger);
+                font-size: 0.85rem;
+                margin-top: var(--space-xs);
+                display: block;
+            }
+
+            .info-box {
+                background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
+                border-radius: var(--radius-xl);
+                padding: var(--space-xl);
+                margin-top: var(--space-2xl);
+                border-left: 4px solid var(--primary);
+            }
+
+            .info-box h3 {
+                color: var(--primary);
+                margin-bottom: var(--space-md);
+                font-size: 1.1rem;
+            }
+
+            .info-box ul {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+            }
+
+            .info-box li {
+                color: var(--gray-700);
+                margin-bottom: var(--space-sm);
+                font-size: 0.95rem;
+                line-height: 1.5;
+            }
+
+            .info-box strong {
+                color: var(--primary);
+            }
+
+            @media (max-width: 768px) {
+                .admin-form {
+                    padding: var(--space-lg);
+                }
+
+                .form-group input,
+                .form-group textarea,
+                .form-group select {
+                    font-size: 0.95rem;
+                }
+            }
+        </style>
+    </div>
+</body>
+</html>

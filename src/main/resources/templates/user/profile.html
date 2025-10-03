@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{user/layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title>Thông tin cá nhân - Khu vực người dùng - NewsPortal</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="page-header">
+            <h1>👤 Thông tin cá nhân</h1>
+            <p>Quản lý thông tin tài khoản và bảo mật</p>
+        </div>
+
+        <div class="profile-grid">
+            <!-- Profile Information -->
+            <div class="profile-card">
+                <h2>📝 Cập nhật thông tin</h2>
+                <form th:action="@{/user/profile/update}" method="post" class="profile-form">
+                    <div class="form-group">
+                        <label for="name">👤 Họ và tên:</label>
+                        <input type="text" id="name" name="name" th:value="${user.name}" required placeholder="Nhập họ và tên của bạn">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">📧 Email:</label>
+                        <input type="email" id="email" name="email" th:value="${user.email}" required placeholder="Nhập địa chỉ email">
+                        <small>Email này sẽ được sử dụng để đăng nhập</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>📅 Ngày đăng ký:</label>
+                        <div class="readonly-field" th:text="${#temporals.format(user.createdAt, 'dd/MM/yyyy HH:mm')}"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🏷️ Vai trò:</label>
+                        <div class="readonly-field">
+                            <span th:if="${user.role.name() == 'ADMIN'}" class="status admin">👑 Quản trị viên</span>
+                            <span th:if="${user.role.name() == 'USER'}" class="status user">👤 Người dùng</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">💾 Cập nhật thông tin</button>
+                </form>
+            </div>
+
+            <!-- Change Password -->
+            <div class="profile-card">
+                <h2>🔒 Đổi mật khẩu</h2>
+                <form th:action="@{/user/profile/change-password}" method="post" class="profile-form">
+                    <div class="form-group">
+                        <label for="currentPassword">🔑 Mật khẩu hiện tại:</label>
+                        <input type="password" id="currentPassword" name="currentPassword" required placeholder="Nhập mật khẩu hiện tại">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newPassword">🆕 Mật khẩu mới:</label>
+                        <input type="password" id="newPassword" name="newPassword" required placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)">
+                        <small>Mật khẩu phải có ít nhất 6 ký tự</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">✅ Xác nhận mật khẩu mới:</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Nhập lại mật khẩu mới">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">🔒 Đổi mật khẩu</button>
+                </form>
+            </div>
+
+            <!-- Account Statistics -->
+            <div class="profile-card">
+                <h2>📊 Thống kê tài khoản</h2>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-info">
+                            <div class="stat-number" th:text="${user.articles != null ? user.articles.size() : 0}">0</div>
+                            <div class="stat-label">Bài viết đã viết</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-info">
+                            <div class="stat-number" th:text="${#temporals.format(user.createdAt, 'dd/MM/yyyy')}">Ngày tham gia</div>
+                            <div class="stat-label">Thành viên từ</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="profile-card danger-zone">
+                <h2>⚠️ Vùng nguy hiểm</h2>
+                <p class="danger-text">Hành động này sẽ xóa vĩnh viễn tài khoản và tất cả dữ liệu của bạn. Không thể hoàn tác!</p>
+
+                <button type="button" class="btn btn-danger" onclick="showDeleteAccountModal()">
+                    🗑️ Xóa tài khoản
+                </button>
+            </div>
+        </div>
+
+        <!-- Delete Account Modal -->
+        <div id="deleteAccountModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <h3>⚠️ Xác nhận xóa tài khoản</h3>
+                <p>Bạn có chắc chắn muốn xóa tài khoản của mình không?</p>
+                <p class="danger-text"><strong>Cảnh báo:</strong> Hành động này sẽ xóa vĩnh viễn:</p>
+                <ul class="danger-list">
+                    <li>🗑️ Tài khoản của bạn</li>
+                    <li>📝 Tất cả bài viết bạn đã viết</li>
+                    <li>💬 Tất cả bình luận của bạn</li>
+                    <li>📊 Toàn bộ dữ liệu cá nhân</li>
+                </ul>
+
+                <form th:action="@{/user/profile/delete-account}" method="post">
+                    <div class="form-group">
+                        <label for="deletePassword">Nhập mật khẩu để xác nhận:</label>
+                        <input type="password" id="deletePassword" name="password" required placeholder="Mật khẩu của bạn">
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-outline" onclick="hideDeleteAccountModal()">❌ Hủy</button>
+                        <button type="submit" class="btn btn-danger">🗑️ Xóa tài khoản</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <style>
+            .profile-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+                gap: var(--space-xl);
+            }
+
+            .profile-card {
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(20px);
+                border-radius: var(--radius-xl);
+                padding: var(--space-xl);
+                box-shadow: var(--shadow-lg);
+                border: 1px solid rgba(255, 255, 255, 0.3);
+            }
+
+            .profile-card h2 {
+                color: var(--gray-800);
+                margin-bottom: var(--space-lg);
+                font-size: 1.25rem;
+                font-weight: 600;
+            }
+
+            .profile-form .form-group {
+                margin-bottom: var(--space-lg);
+            }
+
+            .profile-form label {
+                display: block;
+                font-weight: 600;
+                color: var(--gray-800);
+                margin-bottom: var(--space-sm);
+            }
+
+            .profile-form input {
+                width: 100%;
+                padding: var(--space-md);
+                border: 2px solid var(--gray-200);
+                border-radius: var(--radius-lg);
+                font-size: 1rem;
+                transition: all var(--transition-normal);
+                background: rgba(255, 255, 255, 0.9);
+            }
+
+            .profile-form input:focus {
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+                background: rgba(255, 255, 255, 1);
+            }
+
+            .profile-form small {
+                display: block;
+                color: var(--gray-500);
+                font-size: 0.85rem;
+                margin-top: var(--space-xs);
+            }
+
+            .readonly-field {
+                padding: var(--space-md);
+                background: var(--gray-100);
+                border-radius: var(--radius-lg);
+                color: var(--gray-700);
+                font-weight: 500;
+            }
+
+            .stats-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: var(--space-md);
+            }
+
+            .stat-item {
+                display: flex;
+                align-items: center;
+                gap: var(--space-md);
+                padding: var(--space-md);
+                background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
+                border-radius: var(--radius-lg);
+            }
+
+            .stat-icon {
+                font-size: 2rem;
+            }
+
+            .stat-number {
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: var(--primary);
+            }
+
+            .stat-label {
+                font-size: 0.85rem;
+                color: var(--gray-600);
+            }
+
+            .danger-zone {
+                border: 2px solid rgba(245, 101, 101, 0.3);
+                background: linear-gradient(135deg, rgba(245, 101, 101, 0.05) 0%, rgba(220, 38, 38, 0.05) 100%);
+            }
+
+            .danger-zone h2 {
+                color: var(--danger);
+            }
+
+            .danger-text {
+                color: var(--danger);
+                font-weight: 500;
+                margin-bottom: var(--space-lg);
+            }
+
+            .danger-list {
+                color: var(--danger);
+                margin: var(--space-md) 0;
+                padding-left: var(--space-lg);
+            }
+
+            .danger-list li {
+                margin-bottom: var(--space-xs);
+            }
+
+            .modal {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(5px);
+                z-index: 10000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .modal-content {
+                background: white;
+                border-radius: var(--radius-xl);
+                padding: var(--space-2xl);
+                max-width: 500px;
+                width: 90%;
+                box-shadow: var(--shadow-2xl);
+                animation: modalSlideIn 0.3s ease-out;
+            }
+
+            .modal-content h3 {
+                color: var(--danger);
+                margin-bottom: var(--space-lg);
+                font-size: 1.25rem;
+            }
+
+            .modal-content p {
+                color: var(--gray-700);
+                margin-bottom: var(--space-md);
+                line-height: 1.6;
+            }
+
+            .modal-actions {
+                display: flex;
+                gap: var(--space-md);
+                justify-content: flex-end;
+                margin-top: var(--space-xl);
+            }
+
+            @keyframes modalSlideIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(-20px) scale(0.95);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0) scale(1);
+                }
+            }
+
+            @media (max-width: 768px) {
+                .profile-grid {
+                    grid-template-columns: 1fr;
+                    gap: var(--space-lg);
+                }
+
+                .profile-card {
+                    padding: var(--space-lg);
+                }
+
+                .stats-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+        </style>
+
+        <script>
+            function showDeleteAccountModal() {
+                document.getElementById('deleteAccountModal').style.display = 'flex';
+            }
+
+            function hideDeleteAccountModal() {
+                document.getElementById('deleteAccountModal').style.display = 'none';
+            }
+
+            // Close modal when clicking outside
+            document.getElementById('deleteAccountModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    hideDeleteAccountModal();
+                }
+            });
+
+            // Password confirmation validation
+            document.getElementById('confirmPassword').addEventListener('input', function() {
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = this.value;
+
+                if (newPassword !== confirmPassword) {
+                    this.setCustomValidity('Mật khẩu xác nhận không khớp');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        </script>
+    </div>
+</body>
+</html>

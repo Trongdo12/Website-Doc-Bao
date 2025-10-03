@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title th:text="(${category.id != null ? 'Sửa danh mục' : 'Thêm danh mục mới'}) + ' - Admin - NewsPortal'">Form danh mục - Admin - NewsPortal</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="page-header">
+            <h1 th:text="${category.id != null ? 'Sửa danh mục' : 'Thêm danh mục mới'}"></h1>
+            <a th:href="@{/admin/categories}" class="btn btn-outline">Quay lại danh sách</a>
+        </div>
+
+        <form th:action="${category.id != null ? '/admin/categories/' + category.id + '/update' : '/admin/categories'}"
+              method="post" th:object="${category}" class="admin-form">
+
+            <div class="form-group">
+                <label for="name">Tên danh mục:</label>
+                <input type="text" id="name" th:field="*{name}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="slug">Slug (URL):</label>
+                <input type="text" id="slug" th:field="*{slug}" required>
+                <small>Dùng dấu gạch ngang thay cho khoảng trắng. VD: cong-nghe</small>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Mô tả:</label>
+                <textarea id="description" th:field="*{description}" rows="3"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span th:text="${category.id != null ? 'Cập nhật' : 'Tạo danh mục'}"></span>
+                </button>
+                <a th:href="@{/admin/categories}" class="btn btn-outline">Hủy</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

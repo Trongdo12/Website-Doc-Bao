@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{base :: layout(~{::title}, ~{::content})}">
+<head>
+    <title th:text="${article.title} + ' - NewsPortal'">Chi tiết bài viết - NewsPortal</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <article class="article-detail">
+            <header class="article-header">
+                <div class="article-meta">
+                    <span class="category" th:text="${article.category.name}"></span>
+                    <span class="date" th:text="${#temporals.format(article.publishedAt, 'dd/MM/yyyy HH:mm')}"></span>
+                </div>
+                <h1 class="article-title" th:text="${article.title}"></h1>
+                <div class="article-author">
+                    <span th:text="'Tác giả: ' + ${article.author.name}"></span>
+                </div>
+            </header>
+
+            <div class="article-image" th:if="${article.imageUrl}">
+                <img th:src="${article.imageUrl}" th:alt="${article.title}">
+            </div>
+
+            <div class="article-summary" th:if="${article.summary}">
+                <p th:text="${article.summary}"></p>
+            </div>
+
+            <div class="article-content" th:utext="${article.content}"></div>
+        </article>
+
+        <section class="comments-section">
+            <h2>Bình luận</h2>
+
+            <div sec:authorize="isAuthenticated()" class="comment-form">
+                <h3>Thêm bình luận</h3>
+                <form th:action="@{/article/{slug}/comments(slug=${article.slug})}" method="post" th:object="${commentDto}">
+                    <div class="form-group">
+                        <textarea th:field="*{content}" rows="4" placeholder="Nhập bình luận của bạn..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Gửi bình luận</button>
+                </form>
+            </div>
+
+            <div sec:authorize="!isAuthenticated()" class="login-prompt">
+                <p><a th:href="@{/login}">Đăng nhập</a> để có thể bình luận.</p>
+            </div>
+
+            <div class="comments-list">
+                <div class="comment" th:each="comment : ${comments}">
+                    <div class="comment-header">
+                        <strong th:text="${comment.user.name}"></strong>
+                        <span class="comment-date" th:text="${#temporals.format(comment.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+                    </div>
+                    <div class="comment-content" th:text="${comment.content}"></div>
+
+                    <div class="replies" th:if="${!comment.replies.empty}">
+                        <div class="reply" th:each="reply : ${comment.replies}">
+                            <div class="comment-header">
+                                <strong th:text="${reply.user.name}"></strong>
+                                <span class="comment-date" th:text="${#temporals.format(reply.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+                            </div>
+                            <div class="comment-content" th:text="${reply.content}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${comments.empty}" class="no-comments">
+                <p>Chưa có bình luận nào. Hãy là người đầu tiên bình luận!</p>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

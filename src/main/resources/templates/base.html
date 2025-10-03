@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(title, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <th:block th:replace="${title}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="navbar-brand">
+                    <a th:href="@{/}">NewsPortal</a>
+                </div>
+                <div class="navbar-menu">
+                    <ul class="navbar-nav">
+                        <li><a th:href="@{/}">Trang chủ</a></li>
+                        <li class="dropdown">
+                            <a href="#" class="dropdown-toggle">Danh mục</a>
+                            <ul class="dropdown-menu">
+                                <li th:each="category : ${categories}">
+                                    <a th:href="@{/category/{slug}(slug=${category.slug})}" th:text="${category.name}"></a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                    <div class="navbar-search">
+                        <form th:action="@{/search}" method="get">
+                            <input type="text" name="q" placeholder="Tìm kiếm..." th:value="${searchQuery}">
+                            <button type="submit">Tìm</button>
+                        </form>
+                    </div>
+                    <div class="navbar-auth">
+                        <div sec:authorize="!isAuthenticated()">
+                            <a th:href="@{/login}">Đăng nhập</a>
+                            <a th:href="@{/register}">Đăng ký</a>
+                        </div>
+                        <div sec:authorize="isAuthenticated()">
+                            <span sec:authentication="name"></span>
+                            <div sec:authorize="hasRole('USER')">
+                                <a th:href="@{/user}">Khu vực cá nhân</a>
+                            </div>
+                            <div sec:authorize="hasRole('ADMIN')">
+                                <a th:href="@{/admin}">Quản trị</a>
+                            </div>
+                            <form th:action="@{/logout}" method="post" style="display: inline;">
+                                <button type="submit">Đăng xuất</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <div th:replace="${content}"></div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 NewsPortal. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

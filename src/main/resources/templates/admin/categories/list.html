@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{admin/layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title>Quản lý danh mục - Admin - NewsPortal</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="page-header">
+            <h1>Quản lý danh mục</h1>
+            <a th:href="@{/admin/categories/new}" class="btn btn-primary">Thêm danh mục mới</a>
+        </div>
+
+        <div class="table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tên danh mục</th>
+                        <th>Slug</th>
+                        <th>Mô tả</th>
+                        <th>Ngày tạo</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="category : ${categories}">
+                        <td th:text="${category.id}"></td>
+                        <td>
+                            <a th:href="@{/category/{slug}(slug=${category.slug})}" th:text="${category.name}" target="_blank"></a>
+                        </td>
+                        <td th:text="${category.slug}"></td>
+                        <td th:text="${category.description}"></td>
+                        <td th:text="${#temporals.format(category.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td class="actions">
+                            <a th:href="@{/admin/categories/{id}/edit(id=${category.id})}" class="btn btn-sm btn-outline">Sửa</a>
+                            <form th:action="@{/admin/categories/{id}/delete(id=${category.id})}" method="post" style="display: inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa danh mục này?')">
+                                <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:if="${categories.empty}" class="no-content">
+            <p>Chưa có danh mục nào.</p>
+        </div>
+    </div>
+</body>
+</html>

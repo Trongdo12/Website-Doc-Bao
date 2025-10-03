@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{base :: layout(~{::title}, ~{::content})}">
+<head>
+    <title>Trang chủ - NewsPortal</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="page-header">
+            <h1>🌟 Tin tức mới nhất</h1>
+            <p>Cập nhật những thông tin quan trọng và thú vị nhất từ khắp nơi trên thế giới</p>
+        </div>
+
+        <div class="articles-grid">
+            <article class="article-card" th:each="article : ${articles.content}">
+                <div class="article-image" th:if="${article.imageUrl}">
+                    <img th:src="${article.imageUrl}" th:alt="${article.title}" loading="lazy">
+                </div>
+                <div class="article-image" th:unless="${article.imageUrl}">
+                    <div style="height: 220px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
+                        📰
+                    </div>
+                </div>
+                <div class="article-content">
+                    <div class="article-meta">
+                        <span class="category" th:text="${article.category.name}"></span>
+                        <span class="date" th:text="${#temporals.format(article.publishedAt, 'dd/MM/yyyy HH:mm')}"></span>
+                    </div>
+                    <h2 class="article-title">
+                        <a th:href="@{/article/{slug}(slug=${article.slug})}" th:text="${article.title}"></a>
+                    </h2>
+                    <p class="article-summary" th:text="${article.summary}"></p>
+                    <div class="article-author">
+                        <span th:text="${article.author.name}"></span>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <div class="pagination" th:if="${totalPages > 1}">
+            <a th:href="@{/?page={page}(page=${currentPage - 1})}"
+               th:if="${currentPage > 0}"
+               class="btn btn-outline">Trước</a>
+
+            <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                <a th:href="@{/?page={page}(page=${i})}"
+                   th:text="${i + 1}"
+                   th:class="${i == currentPage ? 'btn btn-primary' : 'btn btn-outline'}"></a>
+            </span>
+
+            <a th:href="@{/?page={page}(page=${currentPage + 1})}"
+               th:if="${currentPage < totalPages - 1}"
+               class="btn btn-outline">Sau</a>
+        </div>
+
+        <div th:if="${articles.empty}" class="no-content">
+            <p>Chưa có bài viết nào được đăng.</p>
+        </div>
+    </div>
+</body>
+</html>
